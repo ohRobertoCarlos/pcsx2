@@ -972,6 +972,38 @@ std::string Path::CreateFileURL(std::string_view path)
 	return ret;
 }
 
+#ifdef __ANDROID__
+// Android: files picked through the Storage Access Framework arrive as already-open fds and cannot
+// be reopened by path (scoped storage returns EACCES, even through /proc/self/fd/N). The frontend
+// exposes them as symlinks to /proc/self/fd/N; reuse that fd instead of reopening.
+// The dup() shares the file offset with the original fd, which the frontend never reads from.
+// Needs proper testing.
+static std::FILE* AndroidOpenFdSymlink(const char* filename, const char* mode)
+{
+	char target[64];
+	const ssize_t len = readlink(filename, target, sizeof(target) - 1);
+	if (len <= 0)
+		return nullptr;
+	target[len] = '\0';
+
+	int fd = -1;
+	if (std::sscanf(target, "/proc/self/fd/%d", &fd) != 1 || fd < 0)
+		return nullptr;
+
+	const int dup_fd = dup(fd);
+	if (dup_fd < 0)
+		return nullptr;
+	std::FILE* fp = fdopen(dup_fd, mode);
+	if (!fp)
+	{
+		close(dup_fd);
+		return nullptr;
+	}
+	std::rewind(fp);
+	return fp;
+}
+#endif
+
 std::FILE* FileSystem::OpenCFile(const char* filename, const char* mode, Error* error)
 {
 #ifdef _WIN32
@@ -1000,6 +1032,10 @@ std::FILE* FileSystem::OpenCFile(const char* filename, const char* mode, Error* 
 
 	return fp;
 #else
+#ifdef __ANDROID__
+	if (std::FILE* fdfp = AndroidOpenFdSymlink(filename, mode))
+		return fdfp;
+#endif
 	std::FILE* fp = std::fopen(filename, mode);
 	if (!fp)
 		Error::SetErrno(error, errno);
@@ -1097,6 +1133,10 @@ std::FILE* FileSystem::OpenSharedCFile(const char* filename, const char* mode, F
 	Error::SetErrno(error, errno);
 	return nullptr;
 #else
+#ifdef __ANDROID__
+	if (std::FILE* fdfp = AndroidOpenFdSymlink(filename, mode))
+		return fdfp;
+#endif
 	std::FILE* fp = std::fopen(filename, mode);
 	if (!fp)
 		Error::SetErrno(error, errno);
