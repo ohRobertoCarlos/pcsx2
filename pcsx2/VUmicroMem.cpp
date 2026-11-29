@@ -5,7 +5,12 @@
 #include "VUmicro.h"
 #include "MTVU.h"
 
+#if defined(_M_ARM64) || defined(__aarch64__)
+VuStateStore vuState;
+static_assert(sizeof(VuStateStore::vu1Mem) == VU1_MEMSIZE, "the store holds all of VU1's data memory");
+#else
 alignas(16) VURegs vuRegs[2];
+#endif
 
 void vuMemAllocate()
 {
@@ -13,7 +18,12 @@ void vuMemAllocate()
 	VU0.Micro	= curpos; curpos += VU0_PROGSIZE;
 	VU0.Mem		= curpos; curpos += VU0_MEMSIZE;
 	VU1.Micro	= curpos; curpos += VU1_PROGSIZE;
+#if defined(_M_ARM64) || defined(__aarch64__)
+	// VU1's data memory lives in vuState (see VU.h); its slot in the reservation stays unused.
+	VU1.Mem		= vuState.vu1Mem;
+#else
 	VU1.Mem		= curpos; curpos += VU1_MEMSIZE;
+#endif
 }
 
 void vuMemRelease()

@@ -2713,14 +2713,14 @@ void VMManager::InitializeCPUProviders()
 	CpuMicroVU0.Reserve();
 	CpuMicroVU1.Reserve();
 #else
-	// ARM64: EE and IOP recompilers ported from ARMSX2; the VUs are still interpreted.
+	// ARM64: EE, IOP and VU (microVU) recompilers ported from ARMSX2.
+	// recMicroVU1::Reserve() opens the MTVU thread, which must stay alive even with VU1
+	// interpreted (the ring buffer positions have to match).
 	recCpu.Reserve();
 	psxRec.Reserve();
 
-	// Despite not having any VU recompilers on ARM64, therefore no MTVU,
-	// we still need the thread alive. Otherwise the read and write positions
-	// of the ring buffer wont match, and various systems in the emulator end up deadlocked.
-	vu1Thread.Open();
+	CpuMicroVU0.Reserve();
+	CpuMicroVU1.Reserve();
 #endif
 
 	VifUnpackSSE_Init();
@@ -2741,10 +2741,8 @@ void VMManager::ShutdownCPUProviders()
 	psxRec.Shutdown();
 	recCpu.Shutdown();
 #else
-	// See the comment in the InitializeCPUProviders for an explaination why we
-	// still need to manage the MTVU thread.
-	if (vu1Thread.IsOpen())
-		vu1Thread.WaitVU();
+	CpuMicroVU1.Shutdown();
+	CpuMicroVU0.Shutdown();
 
 	psxRec.Shutdown();
 	recCpu.Shutdown();
@@ -2772,8 +2770,13 @@ void VMManager::UpdateCPUImplementations()
 	Cpu = CHECK_EEREC ? &recCpu : &intCpu;
 	psxCpu = CHECK_IOPREC ? &psxRec : &psxInt;
 
-	CpuVU0 = &CpuIntVU0;
-	CpuVU1 = &CpuIntVU1;
+	// ARM64 microVU ported from ARMSX2; each VU falls back to the interpreter when disabled.
+	CpuVU0 = EmuConfig.Cpu.Recompiler.EnableVU0 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU0) : static_cast<BaseVUmicroCPU*>(&CpuIntVU0);
+	CpuVU1 = EmuConfig.Cpu.Recompiler.EnableVU1 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU1) : static_cast<BaseVUmicroCPU*>(&CpuIntVU1);
+	Console.WriteLn("ARM64 CPU providers: EE %s, IOP %s, VU0 %s, VU1 %s, MTVU %s",
+		CHECK_EEREC ? "rec" : "int", CHECK_IOPREC ? "rec" : "int",
+		EmuConfig.Cpu.Recompiler.EnableVU0 ? "microVU" : "int",
+		EmuConfig.Cpu.Recompiler.EnableVU1 ? "microVU" : "int", THREAD_VU1 ? "on" : "off");
 #endif
 }
 
@@ -2782,11 +2785,9 @@ void VMManager::Internal::ClearCPUExecutionCaches()
 	Cpu->Reset();
 	psxCpu->Reset();
 
-#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
 	// mVU's VU0 needs to be properly initialized for macro mode even if it's not used for micro mode!
 	if (CHECK_EEREC && !EmuConfig.Cpu.Recompiler.EnableVU0)
 		CpuMicroVU0.Reset();
-#endif
 
 	CpuVU0->Reset();
 	CpuVU1->Reset();

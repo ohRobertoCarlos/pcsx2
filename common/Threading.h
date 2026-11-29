@@ -75,6 +75,9 @@ namespace Threading
 		/// Obviously, only works up to 64 processors.
 		bool SetAffinity(u64 processor_mask) const;
 
+		/// Sets the nice value of this thread (Linux only; false elsewhere).
+		bool SetNicePriority(int nice) const;
+
 	protected:
 		void* m_native_handle = nullptr;
 

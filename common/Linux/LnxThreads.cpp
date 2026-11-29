@@ -16,6 +16,8 @@
 #include <sys/prctl.h>
 #include <sys/types.h>
 #include <sched.h>
+#include <sys/resource.h>
+#include <cerrno>
 
 // glibc < v2.30 doesn't define gettid...
 #if __GLIBC__ == 2 && __GLIBC_MINOR__ < 30
@@ -150,6 +152,21 @@ Threading::ThreadHandle& Threading::ThreadHandle::operator=(const ThreadHandle& 
 u64 Threading::ThreadHandle::GetCPUTime() const
 {
 	return m_native_handle ? get_thread_time((uptr)m_native_handle) : 0;
+}
+
+bool Threading::ThreadHandle::SetNicePriority(int nice) const
+{
+#if defined(__linux__)
+	if (m_native_id == 0)
+		return false;
+	// PRIO_PROCESS + a tid sets the nice value of that thread on Linux; EPERM is tolerated.
+	errno = 0;
+	if (setpriority(PRIO_PROCESS, static_cast<id_t>(m_native_id), nice) == 0)
+		return true;
+	return errno == 0;
+#else
+	return false;
+#endif
 }
 
 bool Threading::ThreadHandle::SetAffinity(u64 processor_mask) const

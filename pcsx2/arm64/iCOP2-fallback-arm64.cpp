@@ -282,7 +282,7 @@ namespace R5900::Dynarec::OpcodeImpl
 } // namespace R5900::Dynarec::OpcodeImpl
 
 // Adapters iR5900Misc-arm64.cpp uses to drive the microVU emitter for some macro ops (microVU is
-// not ported): plain interpreter calls, with no setup/teardown needed.
+// macro mode is not ported yet): plain interpreter calls, with no setup/teardown needed.
 void setupMacroOp_arm64(int) {}
 void endMacroOp_arm64(int) {}
 void mVUmacroEmit_ILWR(int) { recCall(VILWR); }
@@ -361,15 +361,4 @@ int cop2flags(u32 code)
 	return 3;
 }
 
-// Savestate block of the VU JIT state (upstream ARM64 RecStubs): no microVU programs to save.
-bool SaveStateBase::vuJITFreeze()
-{
-	if (IsSaving())
-		vu1Thread.WaitVU();
-
-	// Size of two microRegInfo structures (microVU0/1 lpState), so states stay compatible.
-	std::array<u8, 96> empty_data{};
-	Freeze(empty_data);
-	Freeze(empty_data);
-	return true;
-}
+// vuJITFreeze now comes from the microVU port (microVU-arm64.cpp).

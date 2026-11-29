@@ -26,3 +26,15 @@ EE recompiler (second step):
   pointers enabled on ARM64.
 - Note: ARMSX2's interpreter charges cycles with the same issue model as its recompiler; upstream's
   interpreter does not, so interpreted fallbacks can time differently from ARMSX2.
+
+## microVU (patch 0013)
+- Files: `microVU*-arm64.*`, `vuaot/` (built, hooks null), `FPU-divunit-arm64.*`, `VuFmacFlags-arm64.h`,
+  `EeFpuModelCall-arm64.h`; headers `EeFpuModel.h`, `VuEfuModel.h`, `VuMulBand.h`, `VU1Trace.h`,
+  `vu_capture.h`, `microVU_Divtrace.*` as in ARMSX2.
+- `EeFpuModel.cpp` / `VuEfuModel.cpp`: numeric part of ARMSX2's FPU.cpp / VUops.cpp, outside the
+  interpreters (helpers in namespace `EeFpuModelDetail`).
+- Implicit contracts: `EEFPU_MODEL_CALL` (preserve_all) on every model entry point; VU1 data memory
+  at a fixed distance after `vuRegs` (`VuStateStore`, `kVU1MemFromState`).
+- Not taken: ARMSX2's MTVU.cpp/Gif_Unit.h changes (perf/tests only), VIWrites (interpreter only),
+  exact mode, vu-aot and the on-disk program cache (config shims return off).
+- COP2 macro mode: still interpreter calls; microVU adapters behind `ARM64_MVU_COP2_MACRO`.

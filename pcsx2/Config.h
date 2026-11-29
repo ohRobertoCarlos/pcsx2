@@ -656,12 +656,20 @@ struct Pcsx2Config
 			EnableFastmem : 1;
 		bool
 			PauseOnTLBMiss : 1;
+		// ARM64 microVU (ported from ARMSX2). Not loaded from the settings: they stay off here.
+		bool
+			vu0ExactMode : 1,
+			vu1ExactMode : 1,
+			EnableVUAot : 1;
 		BITFIELD_END
 
 		RecompilerOptions();
 		void ApplySanityCheck();
 
 		void LoadSave(SettingsWrapper& wrap);
+
+		// ARM64 microVU (ported from ARMSX2): its on-disk VU program cache is not enabled here.
+		bool UseVUProgramCache() const { return false; }
 
 		bool operator==(const RecompilerOptions& right) const;
 		bool operator!=(const RecompilerOptions& right) const;
@@ -1498,13 +1506,9 @@ namespace EmuFolders
 
 // ------------ CPU / Recompiler Options ---------------
 
-#ifdef _M_X86 // TODO: Remove me once EE/VU/IOP recs are added.
+// ARM64: VU recompilers (microVU) ported from ARMSX2, so MTVU works there too.
 #define REC_VU1 (EmuConfig.Cpu.Recompiler.EnableVU1)
 #define THREAD_VU1 (REC_VU1 && EmuConfig.Speedhacks.vuThread)
-#else
-#define THREAD_VU1 false
-#define REC_VU1 false
-#endif
 #define INSTANT_VU1 (EmuConfig.Speedhacks.vu1Instant)
 #define CHECK_EEREC (EmuConfig.Cpu.Recompiler.EnableEE)
 #define CHECK_CACHE (EmuConfig.Cpu.Recompiler.EnableEECache)
@@ -1531,6 +1535,8 @@ namespace EmuFolders
 #define CHECK_VU_OVERFLOW(vunum) (((vunum) == 0) ? EmuConfig.Cpu.Recompiler.vu0Overflow : EmuConfig.Cpu.Recompiler.vu1Overflow)
 #define CHECK_VU_EXTRA_OVERFLOW(vunum) (((vunum) == 0) ? EmuConfig.Cpu.Recompiler.vu0ExtraOverflow : EmuConfig.Cpu.Recompiler.vu1ExtraOverflow) // If enabled, Operands are clamped before being used in the VU recs
 #define CHECK_VU_SIGN_OVERFLOW(vunum) (((vunum) == 0) ? EmuConfig.Cpu.Recompiler.vu0SignOverflow : EmuConfig.Cpu.Recompiler.vu1SignOverflow)
+// ARMSX2's "exact" VU mode (GameDB clamp mode 4); never set here.
+#define CHECK_VU_EXACT(vunum) (((vunum) == 0) ? EmuConfig.Cpu.Recompiler.vu0ExactMode : EmuConfig.Cpu.Recompiler.vu1ExactMode)
 #define CHECK_VU_UNDERFLOW(vunum) (((vunum) == 0) ? EmuConfig.Cpu.Recompiler.vu0Underflow : EmuConfig.Cpu.Recompiler.vu1Underflow)
 
 #define CHECK_FPU_OVERFLOW (EmuConfig.Cpu.Recompiler.fpuOverflow)

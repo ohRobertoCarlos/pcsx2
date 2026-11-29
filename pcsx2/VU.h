@@ -210,7 +210,35 @@ enum VUPipeState
 	VUPIPE_XGKICK
 };
 
+#if defined(_M_ARM64) || defined(__aarch64__)
+// ARM64 microVU (ported from ARMSX2): VU1's data memory is kept here rather than in the memory
+// reservation, a compile-time-fixed distance from vuRegs. The recompiler pins a pointer to the
+// register file for the length of a dispatch and reaches VU1 memory through it
+// (kVU1MemFromState in arm64/microVU_Misc-arm64.h). VU0's memory stays in the reservation
+// (it is block-mapped into the EE's address space); VU1's is handler-mapped.
+struct alignas(16) VuStateStore
+{
+	VURegs regs[2];
+	alignas(16) u8 vu1Mem[0x4000]; // VU1_MEMSIZE, which VUmicro.h defines below us
+};
+
+extern VuStateStore vuState;
+
+static VURegs (&vuRegs)[2] = vuState.regs;
+#else
 extern VURegs vuRegs[2];
+#endif
+
+// Which lane of a quadword an ILW or ILWR reads (used by the ARM64 VU recompilers).
+// y drives bit 0 of the lane code, z bit 1, x neither, w is not wired: w alone or an empty
+// field read the w lane.
+static constexpr u32 VuIlwLaneOffset(u32 code)
+{
+	const u32 x = (code >> 24) & 1;
+	const u32 y = (code >> 23) & 1;
+	const u32 z = (code >> 22) & 1;
+	return (x | y | z) ? ((z << 3) | (y << 2)) : 12;
+}
 
 // Obsolete(?)  -- I think I'd rather use vu0Regs/vu1Regs or actually have these explicit to any
 // CPP file that needs them only. --air
@@ -225,3 +253,15 @@ extern void vuMemAllocate();
 extern void vuMemReset();
 extern void vuMemRelease();
 extern u32* GET_VU_MEM(VURegs* VU, u32 addr);
+
+// VU0's window onto VU1's registers (VF0-31, then VI0-31): VU1's STATUS (VI[16]) is quadword 48.
+static constexpr u32 VU0_WINDOW_VU1_STATUS_QWORD = 32 + REG_STATUS_FLAG;
+
+// vu-aot tier of the ARM64 microVU (ported from ARMSX2): kept compiled but not enabled here.
+#if defined(_M_ARM64) || defined(__aarch64__)
+extern void vuAotNoteOutsideStatusRead();
+extern void vuAotResetStickyTripwire();
+#else
+static inline void vuAotNoteOutsideStatusRead() {}
+static inline void vuAotResetStickyTripwire() {}
+#endif

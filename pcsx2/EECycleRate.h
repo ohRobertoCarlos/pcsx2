@@ -33,4 +33,6 @@ namespace EECycleRate
 	inline void NoteEeRebuildCost(u64) {}
 	inline void NoteEeReset() {}
 	inline void NoteIopReset() {}
+	inline void NoteVuReset(int) {}
+	inline void NoteVifReset() {}
 } // namespace EECycleRate

@@ -1079,6 +1079,22 @@ set(pcsx2arm64Sources
 	arm64/iCOP2-fallback-arm64.cpp
 	R5900IssueModel.cpp
 	x86/iR5900Analysis.cpp
+	# microVU (VU0/VU1 recompiler) ported from ARMSX2 (GPL-3.0); vu-aot hooks stay off.
+	arm64/FPU-divunit-arm64.cpp
+	arm64/microVU-arm64.cpp
+	arm64/microVU_JumpTable-arm64.cpp
+	microVU_Divtrace.cpp
+	EeFpuModel.cpp
+	VuEfuModel.cpp
+	arm64/vuaot/VuAotBackground.cpp
+	arm64/vuaot/VuAotDecode.cpp
+	arm64/vuaot/VuAotGraph.cpp
+	arm64/vuaot/VuAotIR.cpp
+	arm64/vuaot/VuAotLower.cpp
+	arm64/vuaot/VuAotMvuTrace.cpp
+	arm64/vuaot/VuAotPipe.cpp
+	arm64/vuaot/VuAotTier.cpp
+	arm64/vuaot/VuAotRegion.cpp
 	)
 
 set(pcsx2arm64Headers
