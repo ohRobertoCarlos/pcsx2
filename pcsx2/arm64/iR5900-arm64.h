@@ -1104,7 +1104,7 @@ void eeRecompileCodeRC2_MEM(R5900FNPTR constcode, R5900FNPTR_INFO noconstcode, i
 int eeRecompileCodeXMM(int xmminfo);
 void eeFPURecompileCode(R5900FNPTR_INFO xmmcode, R5900FNPTR fpucode, int xmminfo);
 
-#ifdef PCSX2_RECOMPILER_TESTS
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(__ANDROID__) // Android: on-device JIT bisection
 
 //////////////////////////////////////////////////////////////////////////////////////////
 // Opcode-group interpreter-fallback bisect switch (harness-only).

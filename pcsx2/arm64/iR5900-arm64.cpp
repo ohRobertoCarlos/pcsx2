@@ -2571,7 +2571,7 @@ static bool recSuperblockLivenessBarrier(u32 addr)
 // (ee_rec_tlb_divert_tests.cpp). Softmem compiles (fastmem off, or a PC that
 // has faulted before) keep the bracket, because the staged TLB-miss divert in
 // those tests rides its epilogue. Pinned by ee_rec_delay_slot_bracket_tests.cpp.
-#ifdef PCSX2_RECOMPILER_TESTS
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(__ANDROID__) // Android: on-device bisection (RecFallbackConfigure)
 
 namespace EERecFallback
 {
@@ -3122,6 +3122,26 @@ namespace EERecFallback
 	}
 } // namespace EERecFallback
 
+// Android port: configure the fallback groups at run time (the app's JIT bisection tool), instead
+// of the ARMSX2_REC_FALLBACK environment variable read once. Applies to blocks compiled afterwards
+// (every VM boot resets the recompiler). Empty list = nothing forced to the interpreter.
+bool RecFallbackConfigure(const char* list, std::string* error)
+{
+	using namespace EERecFallback;
+	u32 groups = 0;
+	u32 reg_masks[kCop2MoveOpCount] = {~0u, ~0u, ~0u, ~0u};
+	u64 fpu_mask[kFpuIdCount / 64] = {~0ull, ~0ull};
+	u64 vu_mask[kCop2VuIdCount / 64] = {~0ull, ~0ull, ~0ull, ~0ull};
+	if (list && *list && !ParseGroups(list, &groups, reg_masks, fpu_mask, vu_mask, error))
+		return false;
+	g_groups = groups;
+	std::memcpy(g_cop2RegMask, reg_masks, sizeof(g_cop2RegMask));
+	std::memcpy(g_fpuMask, fpu_mask, sizeof(g_fpuMask));
+	std::memcpy(g_cop2VuMask, vu_mask, sizeof(g_cop2VuMask));
+	Console.WriteLn(Color_Yellow, "EERecFallback: forcing [%s] to the interpreter", DescribeGroups(g_groups).c_str());
+	return true;
+}
+
 #endif // PCSX2_RECOMPILER_TESTS
 
 static bool delaySlotNeedsBranchBracket(u32 code, const R5900::OPCODE& op)
@@ -3303,8 +3323,8 @@ void recompileNextInstruction(bool delayslot, bool swapped_delay_slot)
 		// Guard: branch/jump in a delay slot would cause infinite
 		// compile-time recursion. Use interpreter for the instruction.
 		const bool isBranchInDelaySlot = delayslot && (opcode.flags & IS_BRANCH);
-#ifdef PCSX2_RECOMPILER_TESTS
-		// Harness-only: --rec-fallback bisect switch (see EERecFallback).
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(__ANDROID__)
+		// Bisect switch (see EERecFallback); on Android driven by RecFallbackConfigure.
 		const bool forcedInterp = EERecFallback::Selected(cpuRegs.code);
 #else
 		constexpr bool forcedInterp = false;
