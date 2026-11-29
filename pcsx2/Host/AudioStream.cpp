@@ -111,6 +111,13 @@ std::unique_ptr<AudioStream> AudioStream::CreateStream(AudioBackend backend, u32
 		GetBackendName(backend), sample_rate, GetExpansionModeName(parameters.expansion_mode), parameters.buffer_ms, parameters.output_latency_ms,
 		stretch_enabled ? "enabled" : "disabled", driver_name, device_name);
 
+#ifdef __ANDROID__
+	// The bundled cubeb has no Android backends and SDL audio needs its Java glue; the frontend
+	// provides an AAudio stream instead.
+	if (backend != AudioBackend::Null)
+		return Host::CreateAndroidAudioStream(sample_rate, parameters, stretch_enabled, error);
+#endif
+
 	switch (backend)
 	{
 		case AudioBackend::Cubeb:

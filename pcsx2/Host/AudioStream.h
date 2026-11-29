@@ -260,3 +260,12 @@ void AudioStream::SampleReaderImpl(SampleType* dest, const SampleType* src, u32 
 		src += luts[static_cast<size_t>(mode)].second;
 	}
 }
+
+#ifdef __ANDROID__
+namespace Host
+{
+	/// Implemented by the Android frontend (AAudio).
+	std::unique_ptr<AudioStream> CreateAndroidAudioStream(u32 sample_rate, const AudioStreamParameters& parameters,
+		bool stretch_enabled, Error* error);
+} // namespace Host
+#endif
