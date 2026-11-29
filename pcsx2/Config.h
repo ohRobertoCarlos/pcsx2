@@ -1501,13 +1501,6 @@ namespace EmuFolders
 #ifdef _M_X86 // TODO: Remove me once EE/VU/IOP recs are added.
 #define REC_VU1 (EmuConfig.Cpu.Recompiler.EnableVU1)
 #define THREAD_VU1 (REC_VU1 && EmuConfig.Speedhacks.vuThread)
-#elif defined(ARCH_ARM64)
-// ARM64 (Android port): no VU1 recompiler yet, but the MTVU thread only calls CpuVU1->Execute(),
-// which works with the interpreter too. Running the VU1 interpreter there takes it off the EE
-// thread, where it was ~70% of the time in 3D games. Not a combination upstream tests: needs
-// proper testing.
-#define REC_VU1 false
-#define THREAD_VU1 (EmuConfig.Speedhacks.vuThread)
 #else
 #define THREAD_VU1 false
 #define REC_VU1 false
