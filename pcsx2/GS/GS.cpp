@@ -101,7 +101,14 @@ static RenderAPI GetAPIForRenderer(GSRendererType renderer)
 
 			// We could end up here if we ever removed a renderer.
 		default:
-			return GetAPIForRenderer(GSUtil::GetPreferredRenderer());
+		{
+			// The preferred renderer can itself land here (e.g. SW when neither Vulkan nor OpenGL
+			// is built), which used to recurse until the stack overflowed.
+			const GSRendererType preferred = GSUtil::GetPreferredRenderer();
+			if (preferred == renderer)
+				return RenderAPI::None;
+			return GetAPIForRenderer(preferred);
+		}
 	}
 }
 
