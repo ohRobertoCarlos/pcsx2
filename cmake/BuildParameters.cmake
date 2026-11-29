@@ -133,6 +133,14 @@ elseif("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "arm64" OR "${CMAKE_SYSTEM_PROCESSOR
 		list(APPEND PCSX2_DEFS OVERRIDE_HOST_CACHE_LINE_SIZE=${HOST_CACHE_LINE_SIZE})
 	endif()
 
+	# Android: almost all devices use 4K pages; 16K devices exist since Android 15
+	# (build those with -DANDROID_HOST_PAGE_SIZE=0x4000). The page size is a compile-time constant.
+	if(ANDROID)
+		set(ANDROID_HOST_PAGE_SIZE "0x1000" CACHE STRING "Host page size for Android builds")
+		list(APPEND PCSX2_DEFS OVERRIDE_HOST_PAGE_SIZE=${ANDROID_HOST_PAGE_SIZE})
+		list(APPEND PCSX2_DEFS OVERRIDE_HOST_CACHE_LINE_SIZE=64)
+	endif()
+
 	# Windows page/cache line size seems to match x68-64 
 	if(WIN32)
 		list(APPEND PCSX2_DEFS OVERRIDE_HOST_PAGE_SIZE=0x1000)
