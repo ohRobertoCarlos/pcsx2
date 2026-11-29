@@ -85,13 +85,27 @@ extern bool vtlb_IsFaultingPC(u32 guest_pc);
 
 //Memory functions
 
-template< typename DataType >
-extern DataType vtlb_memRead(u32 mem);
-extern RETURNS_R128 vtlb_memRead128(u32 mem);
+// ARM64 recompilers (ported from ARMSX2) keep guest values live in caller-saved host registers
+// across the vtlb slow paths and do not spill them around these calls: the dispatchers must use
+// preserve_most (x9-x15 preserved). Without it, every MMIO access from JIT code silently corrupts
+// the pinned EE registers. Callee-side cost only on the MMIO path; C++ callers are unaffected.
+#ifdef ARCH_ARM64
+#if defined(__has_attribute) && __has_attribute(preserve_most)
+#define VTLB_PRESERVE_MOST __attribute__((preserve_most))
+#else
+#error "ARCH_ARM64 requires a compiler with __attribute__((preserve_most)) - build with clang"
+#endif
+#else
+#define VTLB_PRESERVE_MOST
+#endif
 
 template< typename DataType >
-extern void vtlb_memWrite(u32 mem, DataType value);
-extern void TAKES_R128 vtlb_memWrite128(u32 mem, r128 value);
+extern DataType VTLB_PRESERVE_MOST vtlb_memRead(u32 mem);
+extern RETURNS_R128 VTLB_PRESERVE_MOST vtlb_memRead128(u32 mem);
+
+template< typename DataType >
+extern void VTLB_PRESERVE_MOST vtlb_memWrite(u32 mem, DataType value);
+extern void TAKES_R128 VTLB_PRESERVE_MOST vtlb_memWrite128(u32 mem, r128 value);
 
 // "Safe" variants of vtlb, designed for external tools.
 // These routines only access the various RAM, and will not call handlers
