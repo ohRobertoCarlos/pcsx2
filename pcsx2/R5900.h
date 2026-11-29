@@ -261,6 +261,14 @@ struct cpuRegistersPack
 {
 	alignas(16) cpuRegisters cpuRegs;
 	alignas(16) fpuRegisters fpuRegs;
+
+	// ARM64 EE recompiler (ported from ARMSX2): call-ret shadow-stack ring, reached from JIT code
+	// with single [RSTATE, #imm] accesses. Prediction-only state, not savestate-serialized.
+	alignas(16) u64 eeCallRetBase;
+	u16 eeCallRetOff;
+
+	// {0,1,...,15}, used by the ARM64 QFSRV (initialized by the recompiler reset).
+	alignas(16) u8 byteRamp[16];
 };
 
 alignas(16) extern cpuRegistersPack _cpuRegistersPack;

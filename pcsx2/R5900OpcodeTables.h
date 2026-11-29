@@ -840,6 +840,7 @@ namespace R5900
 		void JR();
 		void JALR();
 		void SYSCALL();
+		bool SyscallReadsOnlyCallNumber(u8 call); // ARM64 recompiler (ported from ARMSX2)
 		void BREAK();
 		void SYNC();
 		void MFHI();

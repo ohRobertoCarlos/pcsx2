@@ -1062,6 +1062,23 @@ set(pcsx2arm64Sources
 	arm64/iCore-arm64.cpp
 	arm64/iR3000A-arm64.cpp
 	arm64/iR3000Atables-arm64.cpp
+	# EE recompiler ported from ARMSX2 (FPU and COP2 still interpreted).
+	arm64/iCOP0-arm64.cpp
+	arm64/iMMI-arm64.cpp
+	arm64/iR5900-arm64.cpp
+	arm64/iR5900Arit-arm64.cpp
+	arm64/iR5900AritImm-arm64.cpp
+	arm64/iR5900Branch-arm64.cpp
+	arm64/iR5900Jump-arm64.cpp
+	arm64/iR5900Misc-arm64.cpp
+	arm64/iR5900Move-arm64.cpp
+	arm64/iR5900MultDiv-arm64.cpp
+	arm64/iR5900Shift-arm64.cpp
+	arm64/iR5900Templates-arm64.cpp
+	arm64/recVTLB-arm64.cpp
+	arm64/iCOP2-fallback-arm64.cpp
+	R5900IssueModel.cpp
+	x86/iR5900Analysis.cpp
 	)
 
 set(pcsx2arm64Headers

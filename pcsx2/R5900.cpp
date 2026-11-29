@@ -30,6 +30,9 @@
 
 #include "fmt/format.h"
 
+// ARM64 recompiler (ported from ARMSX2): idle-loop fast-forward bits, see IopThread/IopThreadMode.h.
+u8 eeFastForwardKind = 0;
+
 using namespace R5900;	// for R5900 disasm tools
 
 s32 EEsCycle;		// used to sync the IOP to the EE

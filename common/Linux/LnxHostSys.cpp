@@ -9,6 +9,7 @@
 #include "common/HostSys.h"
 
 #include <cstdio>
+#include <cstring>
 #include <csignal>
 #include <cerrno>
 #include <fcntl.h>
@@ -365,3 +366,22 @@ bool PageFaultHandler::Install(Error* error)
 bool PageFaultHandler::InstallSecondaryThread() { return true; }
 
 #endif // __APPLE__
+
+void HostSys::DiscardMemory(void* ptr, size_t size)
+{
+#if defined(__linux__)
+	// MADV_DONTNEED frees whole pages (they read back as zeros); partial pages at the ends get zeroed.
+	const uptr begin = reinterpret_cast<uptr>(ptr);
+	const uptr end = begin + size;
+	const uptr pages_begin = Common::AlignUpPow2(begin, __pagesize);
+	const uptr pages_end = Common::AlignDownPow2(end, __pagesize);
+	if (pages_begin < pages_end &&
+		madvise(reinterpret_cast<void*>(pages_begin), pages_end - pages_begin, MADV_DONTNEED) == 0)
+	{
+		std::memset(ptr, 0, pages_begin - begin);
+		std::memset(reinterpret_cast<void*>(pages_end), 0, end - pages_end);
+		return;
+	}
+#endif
+	std::memset(ptr, 0, size);
+}

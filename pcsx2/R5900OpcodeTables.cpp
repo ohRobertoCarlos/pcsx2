@@ -12,7 +12,13 @@ namespace R5900
 	{
 		// Generates an entry for the given opcode name.
 		// Assumes the default function naming schemes for interpreter and recompiler  functions.
-#ifdef _M_X86 // TODO(Stenzek): Remove me once EE/VU/IOP recs are added.
+#ifdef _M_X86
+	#	define ARM64_COP1_REC(name) ::R5900::Dynarec::OpcodeImpl::COP1::rec##name
+#else
+	// ARM64: the FPU recompiler is not ported yet (it depends on ARMSX2's FPU model): interpret COP1.
+	#	define ARM64_COP1_REC(name) nullptr
+#endif
+#if defined(_M_X86) || defined(ARCH_ARM64) // ARM64: EE recompiler ported from ARMSX2
 	#	define MakeOpcode( name, cycles, flags ) \
 		static const OPCODE name = { \
 			#name, \
@@ -53,7 +59,7 @@ namespace R5900
 			flags, \
 			NULL, \
 			::R5900::Interpreter::OpcodeImpl::COP1::name, \
-			::R5900::Dynarec::OpcodeImpl::COP1::rec##name, \
+			ARM64_COP1_REC(name), \
 			::R5900::OpcodeDisasm::name \
 		}
 #else

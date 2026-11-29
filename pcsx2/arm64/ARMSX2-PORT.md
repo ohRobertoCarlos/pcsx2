@@ -12,3 +12,17 @@ Ported so far (IOP recompiler pilot):
 
 Shims (upstream has no equivalent subsystem): IopThread/EeBridge.h, EECycleRate.h.
 Integration: VMManager reserves psxRec and selects it when EmuCore/CPU/Recompiler/EnableIOP is set.
+
+EE recompiler (second step):
+- arm64/iR5900*-arm64.cpp, iR5900Analysis.h, iCOP0-arm64.cpp, iMMI-arm64.cpp, recVTLB-arm64.cpp,
+  arm64/RecStubs.cpp (fastmem backpatch), R5900IssueModel.{h,cpp}, EeFpuFormat.h (constants)
+- Not ported yet: iFPU/iFPUd/FPU-divunit and iCOP2 (they depend on ARMSX2's EeFpuModel). COP1 has no
+  recompile function (interpreted); COP2 ops, LQC2/SQC2 and the microVU macro adapters call upstream's
+  interpreter (arm64/iCOP2-fallback-arm64.cpp).
+- Shims/adaptations: EECycleRate (static EmuConfig.Speedhacks.EECycleRate), IopThread/IopThreadMode.h
+  (always Off), ee_divtrace.h (disabled), cpuRegistersPack call-ret/byteRamp fields,
+  vtlb_IsUnmappedHandlerID, SyscallReadsOnlyCallNumber (same case labels as upstream's SYSCALL),
+  HostSys::DiscardMemory, x86/iR5900Analysis.cpp also built on ARM64, R5900OpcodeTables recompile
+  pointers enabled on ARM64.
+- Note: ARMSX2's interpreter charges cycles with the same issue model as its recompiler; upstream's
+  interpreter does not, so interpreted fallbacks can time differently from ARMSX2.

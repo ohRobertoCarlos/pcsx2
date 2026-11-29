@@ -2713,7 +2713,8 @@ void VMManager::InitializeCPUProviders()
 	CpuMicroVU0.Reserve();
 	CpuMicroVU1.Reserve();
 #else
-	// ARM64: only the IOP recompiler exists so far (ported from ARMSX2).
+	// ARM64: EE and IOP recompilers ported from ARMSX2; the VUs are still interpreted.
+	recCpu.Reserve();
 	psxRec.Reserve();
 
 	// Despite not having any VU recompilers on ARM64, therefore no MTVU,
@@ -2746,6 +2747,7 @@ void VMManager::ShutdownCPUProviders()
 		vu1Thread.WaitVU();
 
 	psxRec.Shutdown();
+	recCpu.Shutdown();
 #endif
 }
 
@@ -2767,7 +2769,7 @@ void VMManager::UpdateCPUImplementations()
 	CpuVU0 = EmuConfig.Cpu.Recompiler.EnableVU0 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU0) : static_cast<BaseVUmicroCPU*>(&CpuIntVU0);
 	CpuVU1 = EmuConfig.Cpu.Recompiler.EnableVU1 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU1) : static_cast<BaseVUmicroCPU*>(&CpuIntVU1);
 #else
-	Cpu = &intCpu;
+	Cpu = CHECK_EEREC ? &recCpu : &intCpu;
 	psxCpu = CHECK_IOPREC ? &psxRec : &psxInt;
 
 	CpuVU0 = &CpuIntVU0;

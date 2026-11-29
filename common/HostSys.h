@@ -91,6 +91,9 @@ static __fi PageProtectionMode PageAccess_Any()
 // --------------------------------------------------------------------------------------
 namespace HostSys
 {
+	/// Gives the pages of [ptr, ptr+size) back to the OS; the range reads back as zeros. (ARMSX2 port)
+	extern void DiscardMemory(void* ptr, size_t size);
+
 	extern void MemProtect(void* baseaddr, size_t size, const PageProtectionMode& mode);
 
 	extern std::string GetFileMappingName(const char* prefix);

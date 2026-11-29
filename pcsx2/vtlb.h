@@ -60,6 +60,8 @@ extern void vtlb_ReassignHandler( vtlbHandler rv,
 );
 
 
+// ARM64 recompiler (ported from ARMSX2).
+extern bool vtlb_IsUnmappedHandlerID(vtlbHandler id);
 extern void vtlb_MapHandler(vtlbHandler handler,u32 start,u32 size);
 extern void vtlb_MapBlock(void* base,u32 start,u32 size,u32 blocksize=0);
 extern void* vtlb_GetPhyPtr(u32 paddr);
