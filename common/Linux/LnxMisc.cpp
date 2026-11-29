@@ -13,14 +13,18 @@
 
 #include "fmt/format.h"
 
+#ifndef __ANDROID__
 #include <dbus/dbus.h>
+#endif
 #include <spawn.h>
 #include <sys/sysinfo.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#ifndef __ANDROID__
 #include <X11/Xlib.h>
 #include <X11/extensions/XInput2.h>
+#endif
 
 #include <cstdlib>
 #include <cstring>
@@ -140,6 +144,7 @@ std::string GetOSVersionString()
 #endif
 }
 
+#ifndef __ANDROID__
 static bool SetScreensaverInhibitDBus(const bool inhibit_requested, const char* program_name, const char* reason)
 {
 	static dbus_uint32_t s_cookie;
@@ -328,6 +333,27 @@ void Common::DetachMousePositionCb()
 		mouseThread.join();
 	}
 }
+#else // __ANDROID__
+// Android: sem DBus/X11. A Activity mantém a tela ligada (FLAG_KEEP_SCREEN_ON) e não há
+// cursor de mouse do sistema para controlar. Needs proper testing.
+bool Common::InhibitScreensaver(bool inhibit)
+{
+	return false;
+}
+
+void Common::SetMousePosition(int x, int y)
+{
+}
+
+bool Common::AttachMousePositionCb(std::function<void(int, int)> cb)
+{
+	return false;
+}
+
+void Common::DetachMousePositionCb()
+{
+}
+#endif // __ANDROID__
 
 bool Common::PlaySoundAsync(const char* path)
 {

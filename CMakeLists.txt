@@ -57,6 +57,11 @@ if (WIN32)
 	add_subdirectory(updater)
 endif()
 
+# Out-of-tree frontend (e.g. the Android app), built against the core targets.
+if(PCSX2_EXTERNAL_FRONTEND_DIR)
+	add_subdirectory(${PCSX2_EXTERNAL_FRONTEND_DIR} external-frontend)
+endif()
+
 # tests
 if(ENABLE_TESTS)
 	add_subdirectory(3rdparty/googletest)

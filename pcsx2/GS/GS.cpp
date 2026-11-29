@@ -1033,6 +1033,9 @@ void GSFreeWrappedMemory(void* ptr, size_t size, size_t repeat)
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <unistd.h>
+#ifdef __ANDROID__
+#include <android/sharedmem.h>
+#endif
 
 static int s_shm_fd = -1;
 
@@ -1041,6 +1044,16 @@ void* GSAllocateWrappedMemory(size_t size, size_t repeat)
 	pxAssert(s_shm_fd == -1);
 
 	const char* file_name = "/GS.mem";
+#ifdef __ANDROID__
+	// Bionic has no shm_open(); ASharedMemory (API 26+) gives an anonymous, already sized fd.
+	s_shm_fd = ASharedMemory_create(file_name, repeat * size);
+	if (s_shm_fd < 0)
+	{
+		fprintf(stderr, "Failed to create %s due to %s\n", file_name, strerror(errno));
+		s_shm_fd = -1;
+		return nullptr;
+	}
+#else
 	s_shm_fd = shm_open(file_name, O_RDWR | O_CREAT | O_EXCL, 0600);
 	if (s_shm_fd != -1)
 	{
@@ -1054,6 +1067,7 @@ void* GSAllocateWrappedMemory(size_t size, size_t repeat)
 
 	if (ftruncate(s_shm_fd, repeat * size) < 0)
 		fprintf(stderr, "Failed to reserve memory due to %s\n", strerror(errno));
+#endif
 
 	void* fifo = mmap(nullptr, size * repeat, PROT_READ | PROT_WRITE, MAP_SHARED, s_shm_fd, 0);
 

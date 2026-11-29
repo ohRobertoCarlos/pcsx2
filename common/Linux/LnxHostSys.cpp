@@ -15,6 +15,10 @@
 #include <mutex>
 #include <sys/mman.h>
 #include <unistd.h>
+
+#ifdef __ANDROID__
+#include <android/sharedmem.h>
+#endif
 #ifndef __APPLE__
 #include <ucontext.h>
 #endif
@@ -63,6 +67,16 @@ std::string HostSys::GetFileMappingName(const char* prefix)
 
 void* HostSys::CreateSharedMemory(const char* name, size_t size)
 {
+#ifdef __ANDROID__
+	// Bionic has no shm_open(); ASharedMemory (API 26+) gives an anonymous, already sized fd.
+	const int fd = ASharedMemory_create(name, size);
+	if (fd < 0)
+	{
+		std::fprintf(stderr, "ASharedMemory_create(%zu) failed: %d\n", size, errno);
+		return nullptr;
+	}
+	return reinterpret_cast<void*>(static_cast<intptr_t>(fd));
+#else
 	const int fd = shm_open(name, O_CREAT | O_EXCL | O_RDWR, 0600);
 	if (fd < 0)
 	{
@@ -81,6 +95,7 @@ void* HostSys::CreateSharedMemory(const char* name, size_t size)
 	}
 
 	return reinterpret_cast<void*>(static_cast<intptr_t>(fd));
+#endif
 }
 
 void HostSys::DestroySharedMemory(void* ptr)

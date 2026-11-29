@@ -22,7 +22,12 @@ find_package(Freetype 2.10 REQUIRED) # 2.10 is the first with COLRv0 support, wh
 find_package(plutovg 1.1.0 REQUIRED)
 find_package(plutosvg 0.0.7 REQUIRED)
 find_package(ryml REQUIRED)
-find_package(FFMPEG 7.1 COMPONENTS avcodec avformat avutil swresample swscale REQUIRED)
+if(ANDROID AND NOT USE_LINKED_FFMPEG)
+	# Android: only the headers are needed, the libraries are loaded at runtime.
+	find_path(FFMPEG_INCLUDE_DIRS libavcodec/avcodec.h REQUIRED)
+else()
+	find_package(FFMPEG 7.1 COMPONENTS avcodec avformat avutil swresample swscale REQUIRED)
+endif()
 if (WIN32)
 	find_package(DirectX-Headers 1.620.1 REQUIRED)
 endif()
@@ -45,7 +50,7 @@ else()
 	## Use CheckLib package to find module
 	include(CheckLib)
 
-	if(UNIX AND NOT APPLE)
+	if(UNIX AND NOT APPLE AND NOT ANDROID)
 		find_package(Fontconfig REQUIRED)
 		if(LINUX)
 			check_lib(LIBUDEV libudev libudev.h)
