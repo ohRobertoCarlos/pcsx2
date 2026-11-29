@@ -174,6 +174,7 @@ else()
 		Linux/LnxHostSys.cpp
 		Linux/LnxThreads.cpp
 		Linux/LnxMisc.cpp
+		ModuleMap.cpp
 	)
 	target_include_directories(common PRIVATE
 		${DBUS_INCLUDE_DIRS}

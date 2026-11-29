@@ -102,10 +102,15 @@ namespace HostSys
 	// clang-format -off
 	[[maybe_unused]] __fi static void BeginCodeWrite() {}
 	[[maybe_unused]] __fi static void EndCodeWrite() {}
+	[[maybe_unused]] __fi static void BeginCodeWriteRange(void*, size_t) {}
+	[[maybe_unused]] __fi static void EndCodeWriteRange(void*, size_t) {}
 	// clang-format on
 #else
 	void BeginCodeWrite();
 	void EndCodeWrite();
+	// Ranged variants used by the ARM64 recompilers ported from ARMSX2; whole-region toggle here.
+	__fi static void BeginCodeWriteRange(void*, size_t) { BeginCodeWrite(); }
+	__fi static void EndCodeWriteRange(void*, size_t) { EndCodeWrite(); }
 #endif
 
 	/// Flushes the instruction cache on the host for the specified range.

@@ -2713,6 +2713,9 @@ void VMManager::InitializeCPUProviders()
 	CpuMicroVU0.Reserve();
 	CpuMicroVU1.Reserve();
 #else
+	// ARM64: only the IOP recompiler exists so far (ported from ARMSX2).
+	psxRec.Reserve();
+
 	// Despite not having any VU recompilers on ARM64, therefore no MTVU,
 	// we still need the thread alive. Otherwise the read and write positions
 	// of the ring buffer wont match, and various systems in the emulator end up deadlocked.
@@ -2741,6 +2744,8 @@ void VMManager::ShutdownCPUProviders()
 	// still need to manage the MTVU thread.
 	if (vu1Thread.IsOpen())
 		vu1Thread.WaitVU();
+
+	psxRec.Shutdown();
 #endif
 }
 
@@ -2763,7 +2768,7 @@ void VMManager::UpdateCPUImplementations()
 	CpuVU1 = EmuConfig.Cpu.Recompiler.EnableVU1 ? static_cast<BaseVUmicroCPU*>(&CpuMicroVU1) : static_cast<BaseVUmicroCPU*>(&CpuIntVU1);
 #else
 	Cpu = &intCpu;
-	psxCpu = &psxInt;
+	psxCpu = CHECK_IOPREC ? &psxRec : &psxInt;
 
 	CpuVU0 = &CpuIntVU0;
 	CpuVU1 = &CpuIntVU1;

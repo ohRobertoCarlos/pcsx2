@@ -1055,6 +1055,13 @@ set(pcsx2arm64Sources
 	arm64/Vif_Dynarec.cpp
 	arm64/Vif_UnpackNEON.cpp
 	arm64/RecStubs.cpp
+	# IOP recompiler ported from ARMSX2 (GPL-3.0); see arm64/ARMSX2-PORT.md.
+	arm64/BlockLut-arm64.cpp
+	arm64/RecCrashReport-arm64.cpp
+	arm64/RecErrorReport-arm64.cpp
+	arm64/iCore-arm64.cpp
+	arm64/iR3000A-arm64.cpp
+	arm64/iR3000Atables-arm64.cpp
 	)
 
 set(pcsx2arm64Headers

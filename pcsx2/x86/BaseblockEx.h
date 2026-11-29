@@ -27,6 +27,10 @@ struct BASEBLOCKEX
 	u32 size;    // The size in dwords (equivalent to the number of instructions)
 	u32 x86size; // The size in byte of the translated x86 instructions
 
+	// ARM64 recompilers (ported from ARMSX2): patchable backward-branch site and its stub.
+	uptr backedge_site;
+	uptr backedge_stub;
+
 #ifdef PCSX2_DEVBUILD
 	// Could be useful to instrument the block
 	//u32 visited; // number of times called
