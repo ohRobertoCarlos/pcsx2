@@ -4,7 +4,7 @@
 // The EE FPU's arithmetic in bits (EeFpuModel.h), which the ARM64 microVU calls for DIV/SQRT/RSQRT,
 // the EFU and the multiplier's one-ULP deficit.
 //
-// EmberSX port: extracted from ARMSX2's FPU.cpp (GPL-3.0), where it lives inside the FPU
+// RCSX2 port: extracted from ARMSX2's FPU.cpp (GPL-3.0), where it lives inside the FPU
 // interpreter (namespace R5900::Interpreter::OpcodeImpl::COP1). Only the numeric part is taken
 // here, in its own namespace; the upstream FPU interpreter is left unchanged. The long comments
 // with the console evidence for each part of the model are in ARMSX2's FPU.cpp.

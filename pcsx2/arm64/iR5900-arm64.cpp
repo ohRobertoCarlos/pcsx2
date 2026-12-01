@@ -238,14 +238,14 @@ static bool eeRecNeedsReset = false;
 // reordered or hoisted, leaving the EE spinning through a pause the user already asked for.
 static std::atomic<bool> eeRecExitRequested{false};
 
-// EmberSX: the harness entry (recEeExecuteBlock) is also built on Android, so the differential
+// RCSX2: the harness entry (recEeExecuteBlock) is also built on Android, so the differential
 // harness (tests/arm64) runs against the production library. Its only cost on the live path is one
 // bool test in recEventTest.
-#if defined(__ANDROID__) && !defined(EMBERSX_EE_HARNESS_HOOK)
-#define EMBERSX_EE_HARNESS_HOOK 1
+#if defined(__ANDROID__) && !defined(RCSX2_EE_HARNESS_HOOK)
+#define RCSX2_EE_HARNESS_HOOK 1
 #endif
 
-#if defined(PCSX2_RECOMPILER_TESTS) || defined(EMBERSX_EE_HARNESS_HOOK)
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(RCSX2_EE_HARNESS_HOOK)
 // Harness-entry state. Set by recEeExecuteBlock before entering the JIT,
 // observed by recEventTest at every iBranchTest event-due fall-out.
 // Production execution (recExecute) leaves g_eeHarnessActive false; the
@@ -274,7 +274,7 @@ static void recRecompile(const u32 startpc);
 static void recResetRaw();
 [[noreturn]] static void recExitExecution();
 static void recSafeExitExecution();
-#if defined(PCSX2_RECOMPILER_TESTS) || defined(EMBERSX_EE_HARNESS_HOOK)
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(RCSX2_EE_HARNESS_HOOK)
 static bool harnessShouldExit();
 #endif
 // recError's codes. RecErrorExit passes w0-w2 through as its arguments.
@@ -391,7 +391,7 @@ static void recEventTest()
 		recExitExecution();
 	}
 
-#if defined(PCSX2_RECOMPILER_TESTS) || defined(EMBERSX_EE_HARNESS_HOOK)
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(RCSX2_EE_HARNESS_HOOK)
 	if (g_eeHarnessActive)
 	{
 #ifdef PCSX2_RECOMPILER_TESTS
@@ -424,7 +424,7 @@ static const void* RecEventTestFor(IopThreadMode mode)
 	}
 }
 
-#if defined(PCSX2_RECOMPILER_TESTS) || defined(EMBERSX_EE_HARNESS_HOOK)
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(RCSX2_EE_HARNESS_HOOK)
 // Harness-exit predicate. Returns true when running under recEeExecuteBlock
 // AND either the parking PC has been reached or the cycle budget has been
 // exhausted. Test-only — release builds drop the call site entirely.
@@ -4584,7 +4584,7 @@ static void recExecute()
 	eeCpuExecuting = false;
 }
 
-#if defined(PCSX2_RECOMPILER_TESTS) || defined(EMBERSX_EE_HARNESS_HOOK)
+#if defined(PCSX2_RECOMPILER_TESTS) || defined(RCSX2_EE_HARNESS_HOOK)
 // Harness entry. Not part of R5900cpu; called directly by EeRecTestHarness
 // for a bounded number of guest cycles ending at park_pc. Forces
 // nextEventCycle = cpuRegs.cycle so iBranchTest at every block tail routes

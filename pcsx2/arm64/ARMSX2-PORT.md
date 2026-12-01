@@ -45,5 +45,5 @@ EE recompiler (second step):
 - Implicit contract: `EeCop2RecState cop2Rec` inside `cpuRegistersPack` (between the call-ret ring and
   `byteRamp`), reached from emitted code as `[RSTATE, #imm]`.
 - `iFPU-fallback-arm64.cpp` keeps only the FPU stub: COP1 stays on upstream's interpreter.
-- `recEeExecuteBlock` (harness entry) also built on Android (`EMBERSX_EE_HARNESS_HOOK`): one bool test
+- `recEeExecuteBlock` (harness entry) also built on Android (`RCSX2_EE_HARNESS_HOOK`): one bool test
   in recEventTest. Used by the differential harness (tests/arm64 in the app repo).

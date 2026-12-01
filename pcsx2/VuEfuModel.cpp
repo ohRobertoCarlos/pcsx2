@@ -4,7 +4,7 @@
 // The VU EFU in bits (VuEfuModel.h) and the multiplier's out-of-line deficit band (VuMulBand.h),
 // which the ARM64 microVU calls.
 //
-// EmberSX port: extracted from ARMSX2's VUops.cpp (GPL-3.0), where it sits beside the VU
+// RCSX2 port: extracted from ARMSX2's VUops.cpp (GPL-3.0), where it sits beside the VU
 // interpreter; the upstream VU interpreter is left unchanged.
 // Needs proper testing against the interpreter (differential harness).
 
