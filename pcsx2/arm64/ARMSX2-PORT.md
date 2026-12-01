@@ -16,9 +16,9 @@ Integration: VMManager reserves psxRec and selects it when EmuCore/CPU/Recompile
 EE recompiler (second step):
 - arm64/iR5900*-arm64.cpp, iR5900Analysis.h, iCOP0-arm64.cpp, iMMI-arm64.cpp, recVTLB-arm64.cpp,
   arm64/RecStubs.cpp (fastmem backpatch), R5900IssueModel.{h,cpp}, EeFpuFormat.h (constants)
-- Not ported yet: iFPU/iFPUd/FPU-divunit and iCOP2 (they depend on ARMSX2's EeFpuModel). COP1 has no
-  recompile function (interpreted); COP2 ops, LQC2/SQC2 and the microVU macro adapters call upstream's
-  interpreter (arm64/iCOP2-fallback-arm64.cpp).
+- At this step iFPU/iFPUd and iCOP2 were left out; iCOP2 and FPU-divunit came later (patches 0013 and
+  0014, below). iFPU/iFPUd are still not ported: COP1 has no recompile function on ARM64 and runs on
+  upstream's interpreter (arm64/iFPU-fallback-arm64.cpp); they need ARMSX2's relocated FPR format.
 - Shims/adaptations: EECycleRate (static EmuConfig.Speedhacks.EECycleRate), IopThread/IopThreadMode.h
   (always Off), ee_divtrace.h (disabled), cpuRegistersPack call-ret/byteRamp fields,
   vtlb_IsUnmappedHandlerID, SyscallReadsOnlyCallNumber (same case labels as upstream's SYSCALL),
@@ -37,7 +37,7 @@ EE recompiler (second step):
   at a fixed distance after `vuRegs` (`VuStateStore`, `kVU1MemFromState`).
 - Not taken: ARMSX2's MTVU.cpp/Gif_Unit.h changes (perf/tests only), VIWrites (interpreter only),
   exact mode, vu-aot and the on-disk program cache (config shims return off).
-- COP2 macro mode: still interpreter calls; microVU adapters behind `ARM64_MVU_COP2_MACRO`.
+- COP2 macro mode: at this step still interpreter calls; ported with iCOP2 in patch 0014 (below).
 
 ## iCOP2 (patch 0014)
 - `iCOP2-arm64.cpp` from ARMSX2: COP2 macro mode (VU0 ops issued by the EE), QMFC2/QMTC2/CFC2/CTC2,
