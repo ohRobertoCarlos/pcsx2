@@ -1076,7 +1076,8 @@ set(pcsx2arm64Sources
 	arm64/iR5900Shift-arm64.cpp
 	arm64/iR5900Templates-arm64.cpp
 	arm64/recVTLB-arm64.cpp
-	arm64/iCOP2-fallback-arm64.cpp
+	arm64/iCOP2-arm64.cpp
+	arm64/iFPU-fallback-arm64.cpp
 	R5900IssueModel.cpp
 	x86/iR5900Analysis.cpp
 	# microVU (VU0/VU1 recompiler) ported from ARMSX2 (GPL-3.0); vu-aot hooks stay off.

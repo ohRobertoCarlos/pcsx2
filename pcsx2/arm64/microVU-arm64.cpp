@@ -2851,10 +2851,6 @@ static void mVUmacroEmitEpilogue()
 		mVUmacroEmitEpilogue();                                        \
 	}
 
-// EmberSX port: the COP2 macro ops still go through the interpreter (iCOP2-fallback-arm64.cpp
-// defines these adapters as interpreter calls). The microVU versions need ARMSX2's iCOP2 macro
-// setup (setupMacroOp_arm64/endMacroOp_arm64); enable them together with that port.
-#ifdef ARM64_MVU_COP2_MACRO
 MVU_MACRO_EMIT_ADAPTER(LQI,   THREAD_VU1)
 MVU_MACRO_EMIT_ADAPTER(SQI,   THREAD_VU1)
 MVU_MACRO_EMIT_ADAPTER(LQD,   THREAD_VU1)
@@ -2867,7 +2863,6 @@ MVU_MACRO_EMIT_ADAPTER(RNEXT, false)
 MVU_MACRO_EMIT_ADAPTER(RGET,  false)
 MVU_MACRO_EMIT_ADAPTER(RINIT, false)
 MVU_MACRO_EMIT_ADAPTER(RXOR,  false)
-#endif
 
 #undef MVU_MACRO_EMIT_ADAPTER
 

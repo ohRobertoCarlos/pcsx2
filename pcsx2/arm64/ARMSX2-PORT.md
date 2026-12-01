@@ -38,3 +38,12 @@ EE recompiler (second step):
 - Not taken: ARMSX2's MTVU.cpp/Gif_Unit.h changes (perf/tests only), VIWrites (interpreter only),
   exact mode, vu-aot and the on-disk program cache (config shims return off).
 - COP2 macro mode: still interpreter calls; microVU adapters behind `ARM64_MVU_COP2_MACRO`.
+
+## iCOP2 (patch 0014)
+- `iCOP2-arm64.cpp` from ARMSX2: COP2 macro mode (VU0 ops issued by the EE), QMFC2/QMTC2/CFC2/CTC2,
+  with the microVU emitters (`mVUmacroEmit_*` now enabled) and ARMSX2's LQC2/SQC2 in recVTLB.
+- Implicit contract: `EeCop2RecState cop2Rec` inside `cpuRegistersPack` (between the call-ret ring and
+  `byteRamp`), reached from emitted code as `[RSTATE, #imm]`.
+- `iFPU-fallback-arm64.cpp` keeps only the FPU stub: COP1 stays on upstream's interpreter.
+- `recEeExecuteBlock` (harness entry) also built on Android (`EMBERSX_EE_HARNESS_HOOK`): one bool test
+  in recEventTest. Used by the differential harness (tests/arm64 in the app repo).

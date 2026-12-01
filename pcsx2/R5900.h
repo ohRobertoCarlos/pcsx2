@@ -257,6 +257,22 @@ struct tlbs
 
 #endif
 
+// ARM64 COP2 (VU0 macro mode) recompiler, ported from ARMSX2: constants and block-transient
+// scratch its emitted code reaches with one [RSTATE, #imm] access. Written by
+// cop2RecWritePackConstants() at every recompiler reset; not part of a save state.
+struct EeCop2RecState
+{
+	alignas(16) u32 maxFloat[4];      // +FLT_MAX per lane (clamp upper bound)
+	alignas(16) u32 minFloat[4];      // -FLT_MAX per lane (pre-negated lower bound)
+	alignas(16) u32 destMasks[16][4]; // per-XYZW lane-select masks (lane = ~0 if written)
+	alignas(16) u16 clipWeights[8];   // VCLIP per-comparison clip-bit weights
+	alignas(16) u32 deficitPark[4];   // multiply-deficit scratch (block-transient)
+	alignas(16) u32 bandFs[4];        // short-tail band operands and product
+	alignas(16) u32 bandFt[4];        // (block-transient)
+	alignas(16) u32 bandProduct[4];
+	u32 denormStatusFlag;             // denormalized status-flag scratch
+};
+
 struct cpuRegistersPack
 {
 	alignas(16) cpuRegisters cpuRegs;
@@ -266,6 +282,9 @@ struct cpuRegistersPack
 	// with single [RSTATE, #imm] accesses. Prediction-only state, not savestate-serialized.
 	alignas(16) u64 eeCallRetBase;
 	u16 eeCallRetOff;
+
+	// ARM64 COP2 macro-mode constants/scratch (EeCop2RecState above).
+	alignas(16) EeCop2RecState cop2Rec;
 
 	// {0,1,...,15}, used by the ARM64 QFSRV (initialized by the recompiler reset).
 	alignas(16) u8 byteRamp[16];

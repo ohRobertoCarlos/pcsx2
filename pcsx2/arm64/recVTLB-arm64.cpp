@@ -1690,7 +1690,6 @@ void recSDR() { recUnalignedStoreDouble(false); }
 //  Requires vu0Sync() before access.
 // =====================================================================================================
 
-#if 0 // Replaced by interpreter fallbacks in iCOP2-fallback-arm64.cpp (needs ARMSX2 iCOP2 VU0 sync).
 void recLQC2()
 {
 	// Sync VU0 before COP2 register access. Gated on EEINST analysis —
@@ -1770,7 +1769,6 @@ void recSQC2()
 	vtlbSoftmemWrite128(9);
 }
 
-#endif
 
 } // namespace OpcodeImpl
 } // namespace Dynarec
