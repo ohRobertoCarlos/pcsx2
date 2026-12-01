@@ -726,6 +726,10 @@ void VMManager::WarnAboutUnconfiguredController()
 	if (!si || HasAnyBindingsForPad(*si, 0))
 		return;
 
+	// Frontends that feed the pad state themselves (Pad::SetControllerState) have no bindings here.
+	if (!si->GetBoolValue("Pad", "WarnUnconfigured", true))
+		return;
+
 	Host::AddIconOSDMessage("ControllerNotConfigured", ICON_FA_GAMEPAD,
 		TRANSLATE_STR("VMManager", "Controller 1 has no input bindings configured."), Host::OSD_WARNING_DURATION);
 }
