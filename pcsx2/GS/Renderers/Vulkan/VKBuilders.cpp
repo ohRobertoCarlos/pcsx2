@@ -914,6 +914,20 @@ void Vulkan::DescriptorSetUpdateBuilder::PushUpdate(
 		Clear();
 }
 
+void Vulkan::DescriptorSetUpdateBuilder::UpdateAndBind(VkDevice device, VkCommandBuffer cmdbuf, VkDescriptorSet ds,
+	VkPipelineBindPoint bind_point, VkPipelineLayout layout, u32 set, bool clear /*= true*/)
+{
+	pxAssert(m_num_writes > 0);
+
+	for (u32 i = 0; i < m_num_writes; i++)
+		m_writes[i].dstSet = ds;
+	vkUpdateDescriptorSets(device, m_num_writes, m_writes.data(), 0, nullptr);
+	vkCmdBindDescriptorSets(cmdbuf, bind_point, layout, set, 1, &ds, 0, nullptr);
+
+	if (clear)
+		Clear();
+}
+
 void Vulkan::DescriptorSetUpdateBuilder::AddImageDescriptorWrite(VkDescriptorSet set, u32 binding, VkImageView view,
 	VkImageLayout layout /*= VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL*/, bool storage_image /*= false*/)
 {

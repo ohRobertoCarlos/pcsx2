@@ -49,6 +49,7 @@ public:
 		bool vk_khr_synchronization2 : 1;
 		bool vk_ext_attachment_feedback_loop_layout : 1;
 		bool vk_ext_fragment_shader_interlock : 1;
+		bool vk_khr_push_descriptor : 1;
 	};
 
 	// Global state accessors
@@ -107,6 +108,13 @@ public:
 
 	/// Allocates a descriptor set from the pool reserved for the current frame.
 	VkDescriptorSet AllocatePersistentDescriptorSet(VkDescriptorSetLayout set_layout);
+
+	/// Descriptor set valid until the current frame's command buffer is reused (push-descriptor fallback).
+	VkDescriptorSet AllocateFrameDescriptorSet(VkDescriptorSetLayout set_layout);
+
+	/// VK_KHR_push_descriptor is optional: without it (or on Mali, whose driver is unreliable with it)
+	/// texture bindings go through per-frame descriptor sets.
+	__fi bool UsePushDescriptors() const { return m_use_push_descriptors; }
 
 	/// Frees a descriptor set allocated from the global pool.
 	void FreePersistentDescriptorSet(VkDescriptorSet set);
@@ -238,6 +246,11 @@ private:
 		QueryState pipeline_statistics_query = QueryState::None;
 
 		std::vector<std::function<void()>> cleanup_resources;
+
+		// Without push descriptors (e.g. Mali): per-frame pools the texture sets come from, reset when
+		// the frame's command buffer is reused. More are added on demand.
+		std::vector<VkDescriptorPool> descriptor_pools;
+		u32 descriptor_pool_index = 0;
 	};
 
 	struct SpinResources
@@ -312,6 +325,7 @@ private:
 	VkPhysicalDeviceProperties m_device_properties = {};
 	VkPhysicalDeviceDriverPropertiesKHR m_device_driver_properties = {};
 	OptionalExtensions m_optional_extensions = {};
+	bool m_use_push_descriptors = true;
 
 	u32 m_max_framebuffer_width = 0;
 	u32 m_max_framebuffer_height = 0;

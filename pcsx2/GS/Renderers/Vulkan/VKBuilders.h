@@ -305,6 +305,9 @@ namespace Vulkan
 		void Update(VkDevice device, bool clear = true);
 		void PushUpdate(VkCommandBuffer cmdbuf, VkPipelineBindPoint bind_point, VkPipelineLayout layout, u32 set,
 			bool clear = true);
+		/// Push-descriptor fallback: writes everything into `ds` and binds it at `set`.
+		void UpdateAndBind(VkDevice device, VkCommandBuffer cmdbuf, VkDescriptorSet ds, VkPipelineBindPoint bind_point,
+			VkPipelineLayout layout, u32 set, bool clear = true);
 
 		void AddImageDescriptorWrite(VkDescriptorSet set, u32 binding, VkImageView view,
 			VkImageLayout layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, bool storage_image = false);
