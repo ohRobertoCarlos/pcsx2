@@ -2931,6 +2931,11 @@ bool GSDeviceVK::CheckFeatures()
 		m_features.framebuffer_fetch = m_optional_extensions.vk_ext_rasterization_order_attachment_access;
 	}
 	m_features.texture_barrier = GSConfig.OverrideTextureBarriers != 0;
+	// Without dualSrcBlend (Arm Mali's stock driver) every blend that needs the second output is done in the
+	// shader instead (GSRendererHW::EmulateBlending). Approach from ARMSX2 (GPL-3.0).
+	m_features.dual_source_blend = m_device_features.dualSrcBlend;
+	if (!m_features.dual_source_blend)
+		Console.Warning("VK: dualSrcBlend is not supported, blending in the shader.");
 	m_features.multidraw_fb_copy = false;
 	m_features.broken_point_sampler = false;
 

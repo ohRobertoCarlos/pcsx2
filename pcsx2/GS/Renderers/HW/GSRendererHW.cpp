@@ -7209,7 +7209,11 @@ void GSRendererHW::EmulateBlending(int rt_alpha_min, int rt_alpha_max, DATEOptio
 		(m_conf.ps.IsFeedbackLoopDepth() && !features.depth_feedback) ||
 		
 		// Force SW blending with barriers.
-		GSConfig.UseDebugBlend;
+		GSConfig.UseDebugBlend ||
+
+		// No dual-source blending (Arm Mali's stock Vulkan driver): the hardware blend paths below use
+		// SRC1 factors, so blend in the shader instead. Needs proper testing.
+		(!features.dual_source_blend && features.feedback_loops());
 	
 	if (force_sw_blending)
 	{
@@ -9130,7 +9134,9 @@ void GSRendererHW::EmulateAlphaTest(DATEOptions& date_options)
 
 	// Flags to determine if we can achieve full accuracy with less passes.
 	const bool simple_fb_only = (afail == AFAIL_FB_ONLY) && independent_z;
-	const bool simple_rgb_only = (afail == AFAIL_RGB_ONLY) && independent_z && independent_rgb;
+	// The simple RGB-only path selects A with a dual-source blend.
+	const bool simple_rgb_only = (afail == AFAIL_RGB_ONLY) && independent_z && independent_rgb &&
+		g_gs_device->Features().dual_source_blend;
 	const bool simple_zb_only = (afail == AFAIL_ZB_ONLY) && independent_z;
 
 	// Determine where RT and/or depth are needed for the feedback methods.

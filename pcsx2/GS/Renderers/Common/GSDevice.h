@@ -1421,9 +1421,11 @@ public:
 		bool aa1                  : 1; ///< Supports the GS AA1 feature.
 		bool rov                  : 1; ///< Supports rasterizer ordered views for both depth and color.
 		bool copyless_ds_as_rt    : 1; ///< Supports DS as RT without any copies.
+		bool dual_source_blend    : 1; ///< Supports a second fragment output (SRC1) as a blend factor. Arm Mali's stock Vulkan driver does not.
 		FeatureSupport()
 		{
 			memset(this, 0, sizeof(*this));
+			dual_source_blend = true;
 		}
 		/// Supports feedback loops through either texture barriers or rt copies.
 		bool feedback_loops() const { return texture_barrier || multidraw_fb_copy; }
